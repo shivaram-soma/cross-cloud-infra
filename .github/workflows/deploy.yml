@@ -1,0 +1,32 @@
+name: Deploy to AWS S3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "aws/**"
+
+jobs:
+  deploy-s3:
+    name: Sync static site to S3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - name: Sync HTML to S3
+        run: |
+          aws s3 sync aws/ s3://${{ secrets.S3_BUCKET_NAME }} \
+            --exclude "*.json" \
+            --delete \
+            --cache-control "max-age=300"
+
+      - name: Print site URL
+        run: |
+          echo "Live at: http://${{ secrets.S3_BUCKET_NAME }}.s3-website.ap-south-1.amazonaws.com"
