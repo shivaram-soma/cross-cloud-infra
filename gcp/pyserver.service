@@ -1,0 +1,42 @@
+[Unit]
+Description=GCP Python HTTP Server — cross-cloud demo
+Documentation=https://github.com/shivaram-soma/cross-cloud-infra
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Run as unprivileged user — principle of least privilege
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/pyserver
+
+# The Python server process
+ExecStart=/usr/bin/python3 /opt/pyserver/server.py
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Restart policy: restart on crash, wait 10s between attempts
+Restart=always
+RestartSec=10
+
+# Timeouts
+TimeoutStartSec=30
+TimeoutStopSec=10
+
+# Logging goes to systemd journal
+# View with: journalctl -u pyserver -f
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=pyserver
+
+# Environment — override port if needed
+Environment=PORT=8080
+
+# Security hardening — principle of least privilege at process level
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/log/pyserver
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
